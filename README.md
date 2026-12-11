@@ -18,7 +18,7 @@ La Baguette se construit en atelier avec la communauté des Géomagiciens, en tr
 
 ## Les garde-fous
 
-- **Hors ligne.** La Baguette n'accepte qu'une adresse locale pour Ollama (`localhost`, `127.0.0.1` ou `::1`) et ignore les proxys du système. Les modèles « cloud » d'Ollama (nom en `:cloud`) sont refusés. Vous pouvez couper le Wi-Fi.
+- **Hors ligne.** La Baguette n'accepte qu'une adresse locale pour Ollama (`localhost`, `127.0.0.1` ou `::1`) et ignore les proxys du système. Les modèles « cloud » d'Ollama (nom en `:cloud`) sont refusés. Une fois le modèle téléchargé, La Baguette fonctionne même sans réseau.
 - **Pas de calcul à l'aveugle.** Une couche sans système de coordonnées défini est refusée : La Baguette ne devine pas l'unité.
 - **Un catalogue fermé.** Ollama reçoit un schéma JSON qui ne permet d'écrire que les commandes du catalogue. La réponse est ensuite revérifiée en Python. Lambert 93 ne produit jamais de code exécuté tel quel.
 - **Votre accord d'abord.** Le plan s'affiche, puis attend votre clic.
@@ -35,7 +35,7 @@ Il vous faut QGIS 3.30 ou plus récent, et 16 Go de mémoire vive conseillés.
    ollama pull qwen2.5:7b
    ```
 
-3. Testez-le sans connexion : coupez le Wi-Fi, puis lancez
+3. Testez-le (hors visio, vous pouvez le faire sans réseau pour vous en convaincre) :
 
    ```bash
    ollama run qwen2.5:7b "Qu'est-ce qu'une zone tampon dans les SIG ?"
@@ -53,6 +53,10 @@ Il vous faut QGIS 3.30 ou plus récent, et 16 Go de mémoire vive conseillés.
 6. Cliquez sur l'icône La Baguette dans la barre d'outils : le panneau s'ouvre à droite.
 
 Un autre modèle se règle dans le panneau, sous « Réglages de Lambert 93 ». Sur un poste plus modeste, essayez `qwen2.5:3b`. Les modèles de Mistral (`mistral`, `mistral-nemo`) fonctionnent aussi.
+
+## Pour plus tard
+
+Voir [docs/pistes.md](docs/pistes.md).
 
 ## Le scénario de démonstration
 

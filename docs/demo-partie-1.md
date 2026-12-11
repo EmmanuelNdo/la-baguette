@@ -1,6 +1,8 @@
 # Démonstration de la partie 1 : les fondations
 
-Environ 10 minutes de démonstration dans l'heure d'atelier. Le fil conducteur : « Chez nous, l'IA est interdite. » Et si elle tournait sur votre poste, sans connexion ?
+Environ 10 minutes de démonstration dans l'heure d'atelier, en visio et en partage d'écran. Le fil conducteur : « Chez nous, l'IA est interdite. » Et si elle tournait sur votre poste, sans qu'aucune donnée ne le quitte ?
+
+La visio a besoin de la connexion : la preuve du « local » se fait donc autrement qu'en coupant le réseau, par les réglages, par un refus en direct et par le code.
 
 ## Avant l'atelier (la veille)
 
@@ -8,26 +10,34 @@ Environ 10 minutes de démonstration dans l'heure d'atelier. Le fil conducteur :
 - [ ] La Baguette est installée et son panneau s'ouvre.
 - [ ] Un projet QGIS de démonstration est enregistré, avec une couche de points en Lambert 93 (EPSG:2154) au nom simple, par exemple `gares`.
 - [ ] La couche a bien un système de coordonnées : pas de « ? » à droite de son nom dans le panneau des couches.
-- [ ] Une répétition complète a été faite **Wi-Fi coupé**, avec les trois demandes ci-dessous.
+- [ ] Une répétition complète a été faite, avec les demandes ci-dessous.
 - [ ] Lambert 93 est « réveillé » : une demande lancée juste avant l'atelier évite l'attente du premier chargement du modèle en mémoire.
 
 ## Le déroulé
 
-### 1. Couper le Wi-Fi, devant tout le monde (1 min)
-
-Coupez le Wi-Fi en partageant l'écran : l'icône barrée reste visible dans la barre de menus pendant toute la démonstration.
-
-> « À partir de maintenant, rien ne sort de cette machine. »
-
-### 2. Lambert 93 répond sans connexion (1 min)
+### 1. Où tourne Lambert 93 ? (2 min)
 
 Dans le terminal :
 
 ```bash
-ollama run qwen2.5:7b "En deux phrases, qu'est-ce qu'une zone tampon dans les SIG ?"
+ollama list
 ```
 
-> « Le modèle est sur le disque. Pas de compte, pas d'abonnement, pas de serveur. »
+> « Le modèle est là, sur mon disque : 4,7 Go. Pas de compte, pas d'abonnement, pas de serveur. »
+
+Puis, dans le panneau La Baguette, dépliez **Réglages de Lambert 93** : l'adresse est `http://localhost:11434`, c'est-à-dire cette machine.
+
+> « La Baguette ne parle qu'à une IA installée sur le poste. »
+
+### 2. La preuve par le refus (1 min)
+
+Toujours dans les réglages, essayez de tricher en direct :
+- remplacez l'adresse par `https://api.exemple.com`, puis lancez une demande : La Baguette refuse, car l'adresse n'est pas sur ce poste ;
+- remettez `http://localhost:11434`, et remplacez le modèle par `gemma4:cloud` : La Baguette refuse aussi, car ce modèle tourne sur les serveurs d'Ollama.
+
+Remettez enfin `qwen2.5:7b`.
+
+> « Même en le voulant, on ne peut pas envoyer les données ailleurs. »
 
 ### 3. La première demande (3 min)
 
