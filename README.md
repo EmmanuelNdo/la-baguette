@@ -18,7 +18,7 @@ La Baguette se construit en atelier avec la communauté des Géomagiciens, en tr
 
 ## Les garde-fous
 
-- **Hors ligne.** La Baguette n'accepte qu'une adresse locale pour Ollama (`localhost`, `127.0.0.1` ou `::1`) et ignore les proxys du système. Vous pouvez couper le Wi-Fi.
+- **Hors ligne.** La Baguette n'accepte qu'une adresse locale pour Ollama (`localhost`, `127.0.0.1` ou `::1`) et ignore les proxys du système. Les modèles « cloud » d'Ollama (nom en `:cloud`) sont refusés. Vous pouvez couper le Wi-Fi.
 - **Un catalogue fermé.** Ollama reçoit un schéma JSON qui ne permet d'écrire que les commandes du catalogue. La réponse est ensuite revérifiée en Python. Lambert 93 ne produit jamais de code exécuté tel quel.
 - **Votre accord d'abord.** Le plan s'affiche, puis attend votre clic.
 - **Auditable.** Le code est court, en Python, sous licence GPL 2 ou ultérieure. Votre DSI peut le lire en entier.

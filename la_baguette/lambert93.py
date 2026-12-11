@@ -41,6 +41,18 @@ def verifier_url_locale(url: str) -> str:
     return url.strip().rstrip("/")
 
 
+def verifier_modele_local(modele: str) -> str:
+    """Refuse les modèles « cloud » d'Ollama : ils passent par Ollama local, mais tournent sur ses serveurs."""
+    nom = modele.strip() or MODELE_PAR_DEFAUT
+    etiquette = nom.rsplit(":", 1)[1] if ":" in nom else ""
+    if etiquette.casefold() == "cloud" or etiquette.casefold().endswith("-cloud"):
+        raise Lambert93Indisponible(
+            f"Le modèle « {nom} » tourne sur les serveurs d'Ollama, pas sur votre poste. "
+            "La Baguette n'utilise que des modèles locaux, pour qu'aucune donnée ne quitte votre machine."
+        )
+    return nom
+
+
 def consignes(couches: list[CoucheDisponible]) -> str:
     """Les consignes système envoyées à Lambert 93, avec le catalogue et les couches du projet."""
     lignes = [
@@ -77,7 +89,7 @@ def consignes(couches: list[CoucheDisponible]) -> str:
 class Lambert93:
     def __init__(self, url: str = URL_PAR_DEFAUT, modele: str = MODELE_PAR_DEFAUT, delai_s: float = 180.0):
         self.url = verifier_url_locale(url)
-        self.modele = modele.strip() or MODELE_PAR_DEFAUT
+        self.modele = verifier_modele_local(modele)
         self.delai_s = delai_s
         # Un ouvreur sans proxy : même si le poste en déclare un, la requête reste locale.
         self._ouvreur = urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -120,16 +132,22 @@ class Lambert93:
             f"Dans un terminal, lancez : ollama pull {self.modele}"
         )
 
-    def modeles_installes(self) -> list[str]:
+    def modeles_installes(self) -> list[dict[str, Any]]:
         reponse = self._requete("/api/tags")
-        return [m.get("name", "") for m in reponse.get("models", []) if isinstance(m, dict)]
+        return [m for m in reponse.get("models", []) if isinstance(m, dict)]
 
     def verifier(self) -> None:
-        """Vérifie qu'Ollama répond et que le modèle est installé."""
-        installes = self.modeles_installes()
+        """Vérifie qu'Ollama répond, que le modèle est installé, et qu'il tourne bien sur ce poste."""
         voulu = self.modele if ":" in self.modele else self.modele + ":latest"
-        if voulu not in installes and self.modele not in installes:
+        trouve = next((m for m in self.modeles_installes() if m.get("name") in {voulu, self.modele}), None)
+        if trouve is None:
             raise Lambert93Indisponible(self._message_modele_absent())
+        # Ollama signale un modèle déporté sur ses serveurs par « remote_host » ou « remote_model ».
+        if trouve.get("remote_host") or trouve.get("remote_model"):
+            raise Lambert93Indisponible(
+                f"Le modèle « {self.modele} » tourne sur les serveurs d'Ollama, pas sur votre poste. "
+                "La Baguette n'utilise que des modèles locaux, pour qu'aucune donnée ne quitte votre machine."
+            )
 
     def proposer_plan(self, demande: str, couches: list[CoucheDisponible]) -> dict[str, Any]:
         """Demande un plan à Lambert 93. Renvoie le JSON brut, à vérifier avec plan.construire_plan."""

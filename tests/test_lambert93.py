@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import pytest
 
 from la_baguette.catalogue import CoucheDisponible
-from la_baguette.lambert93 import Lambert93, Lambert93Indisponible, consignes, verifier_url_locale
+from la_baguette.lambert93 import Lambert93, Lambert93Indisponible, consignes, verifier_modele_local, verifier_url_locale
 
 COUCHES = [CoucheDisponible("écoles", geometrie="point", crs="EPSG:2154")]
 
@@ -30,7 +30,10 @@ class FauxOllama(BaseHTTPRequestHandler):
 
     def do_GET(self):
         FauxOllama.requetes.append(("GET", self.path, None))
-        self._repondre(200, {"models": [{"name": m} for m in FauxOllama.modeles]})
+        modeles = [{"name": m} for m in FauxOllama.modeles]
+        # Un modèle cloud au nom anodin : Ollama le signale par remote_host.
+        modeles.append({"name": "deguise:7b", "remote_host": "https://ollama.com:443", "remote_model": "deguise"})
+        self._repondre(200, {"models": modeles})
 
     def do_POST(self):
         corps = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -100,3 +103,21 @@ def test_les_consignes_vouvoient_et_citent_le_catalogue():
     assert "- tampon :" in texte
     assert "aucune couche" in texte
     assert "\u2014" not in texte  # jamais de tiret cadratin
+
+
+@pytest.mark.parametrize("modele", ["gemma4:cloud", "gpt-oss:120b-cloud", "qwen3-coder:480B-CLOUD"])
+def test_les_modeles_cloud_sont_refuses(modele):
+    with pytest.raises(Lambert93Indisponible, match="serveurs d'Ollama"):
+        verifier_modele_local(modele)
+    with pytest.raises(Lambert93Indisponible, match="serveurs d'Ollama"):
+        Lambert93("http://localhost:11434", modele)
+
+
+@pytest.mark.parametrize("modele", ["qwen2.5:7b", "mistral", "mistral-nemo:latest", "cloudy:7b"])
+def test_les_modeles_locaux_sont_acceptes(modele):
+    assert verifier_modele_local(modele) == modele
+
+
+def test_un_modele_deporte_sans_suffixe_est_refuse(ollama):
+    with pytest.raises(Lambert93Indisponible, match="serveurs d'Ollama"):
+        Lambert93(ollama, "deguise:7b").verifier()
