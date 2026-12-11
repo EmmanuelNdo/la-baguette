@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Une baguette posée en diagonale, et une étincelle : la baguette magique du géomaticien. -->
+  <g transform="rotate(-40 32 32)">
+    <rect x="6" y="24" width="52" height="16" rx="8" fill="#d99a4e" stroke="#8a5a22" stroke-width="2"/>
+    <path d="M16 27 l5 10 M27 27 l5 10 M38 27 l5 10" stroke="#8a5a22" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  </g>
+  <path d="M52 4 l2.5 6.5 L61 13 l-6.5 2.5 L52 22 l-2.5-6.5 L43 13 l6.5-2.5 Z" fill="#2f6fde"/>
+</svg>
