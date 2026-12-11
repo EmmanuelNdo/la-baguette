@@ -114,27 +114,57 @@ def test_adresse_distante_refusee_dans_le_panneau(qgis):
 
 
 def test_chargement_et_dechargement_du_plugin(qgis):
-    from qgis.PyQt.QtWidgets import QMainWindow
+    from qgis.PyQt.QtWidgets import QMainWindow, QMenu
 
     import la_baguette
 
     class IfaceQgis(FausseIface):
+        """Reproduit le menu Extensions de QGIS : un sous-menu par nom passé à addPluginToMenu."""
+
         def __init__(self):
             super().__init__()
             self.fenetre = QMainWindow()
+            self.extensions = QMenu("Extensions")
             self.appels = []
 
         def mainWindow(self):
             return self.fenetre
 
-        def __getattr__(self, nom):  # addToolBarIcon, addPluginToMenu, addDockWidget...
+        def pluginMenu(self):
+            return self.extensions
+
+        def _sous_menu(self, nom):
+            for action in self.extensions.actions():
+                if action.menu() is not None and action.text() == nom:
+                    return action.menu()
+            return None
+
+        def addPluginToMenu(self, nom, action):
+            self.appels.append("addPluginToMenu")
+            (self._sous_menu(nom) or self.extensions.addMenu(nom)).addAction(action)
+
+        def removePluginMenu(self, nom, action):
+            self.appels.append("removePluginMenu")
+            sous_menu = self._sous_menu(nom)
+            sous_menu.removeAction(action)
+            if not sous_menu.actions():
+                self.extensions.removeAction(sous_menu.menuAction())
+
+        def __getattr__(self, nom):  # addToolBarIcon, addDockWidget...
             return lambda *args: self.appels.append(nom)
 
     iface = IfaceQgis()
     plugin = la_baguette.classFactory(iface)
     plugin.initGui()
+
+    [entree] = iface.extensions.actions()
+    assert entree.text() == "Géomagiciens"
+    assert not entree.icon().isNull()  # le logo des Géomagiciens
+    assert [a.text() for a in entree.menu().actions()] == ["La Baguette"]
+
     plugin.action.setChecked(True)
     assert plugin.panneau is not None
     plugin.unload()
     assert iface.appels == ["addToolBarIcon", "addPluginToMenu", "addDockWidget", "removeDockWidget", "removePluginMenu", "removeToolBarIcon"]
     assert plugin.action is None and plugin.panneau is None
+    assert iface.extensions.actions() == []
