@@ -7,6 +7,7 @@ COUCHES = [
     CoucheDisponible("écoles", geometrie="point", crs="EPSG:2154"),
     CoucheDisponible("Routes", geometrie="ligne", crs="EPSG:4326", unite_metrique=False),
     CoucheDisponible("MNT", vecteur=False, crs="EPSG:2154"),
+    CoucheDisponible("gares", geometrie="point", crs="", crs_valide=False),
 ]
 
 
@@ -38,6 +39,7 @@ def test_nom_de_couche_sans_accent_ni_majuscule():
         (plan([{"commande": "supprimer", "parametres": {}}]), "n'est pas au catalogue"),
         (plan([tampon(couche="hôpitaux")]), "n'existe pas dans le projet"),
         (plan([tampon(couche="MNT")]), "n'est pas une couche vecteur"),
+        (plan([tampon(couche="gares")]), "pas de système de coordonnées défini"),
         (plan([tampon(distance=0)]), "strictement positive"),
         (plan([tampon(distance=-20)]), "strictement positive"),
         (plan([tampon(distance="beaucoup")]), "n'est pas un nombre"),

@@ -27,6 +27,7 @@ class CoucheDisponible:
     geometrie: str = ""  # « point », « ligne », « polygone », ou vide
     crs: str = ""  # par exemple « EPSG:2154 »
     unite_metrique: bool = True
+    crs_valide: bool = True  # faux si la couche n'a pas de système de coordonnées défini
 
 
 @dataclass(frozen=True)
@@ -136,6 +137,12 @@ def valider_parametres(commande: Commande, brut: Any, couches: list[CoucheDispon
             couche = trouver_couche(valeur, couches)
             if not couche.vecteur:
                 raise ParametreInvalide(f"La couche « {couche.nom} » n'est pas une couche vecteur.")
+            if not couche.crs_valide:
+                raise ParametreInvalide(
+                    f"La couche « {couche.nom} » n'a pas de système de coordonnées défini : "
+                    "impossible de savoir en quelle unité calculer. Définissez-le (clic droit sur la couche, "
+                    "Couche, Définir le SCR de la couche), puis refaites votre demande."
+                )
             propres[p.nom] = couche.nom
         elif p.type == "distance":
             propres[p.nom] = lire_distance(valeur)

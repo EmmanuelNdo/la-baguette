@@ -3,7 +3,7 @@ name=La Baguette
 qgisMinimumVersion=3.30
 description=Décrivez votre besoin en français : Lambert 93, une IA locale et hors ligne, propose un plan, vous validez, QGIS exécute.
 about=La Baguette est un plugin QGIS open source piloté par Lambert 93, une IA qui tourne sur votre poste avec Ollama : sans connexion, sans compte, sans qu'aucune donnée ne quitte votre machine. Lambert 93 ne peut utiliser que les commandes d'un catalogue, et rien ne s'exécute sans votre accord. Construit en atelier par la communauté des Géomagiciens. Nécessite Ollama et un modèle installé sur le poste.
-version=0.1.0
+version=0.1.1
 author=Les Géomagiciens
 email=a-completer@example.org
 tags=ia,ai,llm,ollama,local,hors ligne,offline,français,buffer,tampon
@@ -12,4 +12,5 @@ icon=icon.svg
 experimental=True
 deprecated=False
 changelog=
+    0.1.1 : refus des modèles cloud d'Ollama, alerte sur les couches sans système de coordonnées, nom des couches produites plus lisible.
     0.1.0 : partie 1 de l'atelier. Lambert 93 en local avec Ollama, plan affiché puis validé, première commande : la zone tampon.

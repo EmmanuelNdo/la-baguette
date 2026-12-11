@@ -76,7 +76,7 @@ def test_parcours_du_panneau(qgis, ollama):
     assert panneau.etapes.count() == 1
     assert panneau.etapes.item(0).text() == "1. Zone tampon de 1 km autour de la couche « écoles »"
     assert panneau.bouton_executer.isEnabled()
-    assert projet.mapLayersByName("Tampon 1 km autour de écoles") == []  # rien sans votre accord
+    assert projet.mapLayersByName("Tampon 1 km (écoles)") == []  # rien sans votre accord
 
     capture = os.environ.get("CAPTURE_PANNEAU")
     if capture:
@@ -85,7 +85,7 @@ def test_parcours_du_panneau(qgis, ollama):
         panneau.grab().save(capture)
 
     panneau.executer()
-    assert len(projet.mapLayersByName("Tampon 1 km autour de écoles")) == 1
+    assert len(projet.mapLayersByName("Tampon 1 km (écoles)")) == 1
     assert "Plan exécuté" in panneau.etat.text()
     assert panneau.plan is None
     projet.clear()

@@ -19,6 +19,7 @@ La Baguette se construit en atelier avec la communauté des Géomagiciens, en tr
 ## Les garde-fous
 
 - **Hors ligne.** La Baguette n'accepte qu'une adresse locale pour Ollama (`localhost`, `127.0.0.1` ou `::1`) et ignore les proxys du système. Les modèles « cloud » d'Ollama (nom en `:cloud`) sont refusés. Vous pouvez couper le Wi-Fi.
+- **Pas de calcul à l'aveugle.** Une couche sans système de coordonnées défini est refusée : La Baguette ne devine pas l'unité.
 - **Un catalogue fermé.** Ollama reçoit un schéma JSON qui ne permet d'écrire que les commandes du catalogue. La réponse est ensuite revérifiée en Python. Lambert 93 ne produit jamais de code exécuté tel quel.
 - **Votre accord d'abord.** Le plan s'affiche, puis attend votre clic.
 - **Auditable.** Le code est court, en Python, sous licence GPL 2 ou ultérieure. Votre DSI peut le lire en entier.
@@ -40,16 +41,22 @@ Il vous faut QGIS 3.30 ou plus récent, et 16 Go de mémoire vive conseillés.
    ollama run qwen2.5:7b "Qu'est-ce qu'une zone tampon dans les SIG ?"
    ```
 
-4. Fabriquez le zip du plugin depuis ce dépôt :
+4. Téléchargez le zip du plugin sur la [page des versions](https://github.com/EmmanuelNdo/la-baguette/releases) (fichier `la_baguette-<version>.zip`). Vous pouvez aussi le fabriquer depuis ce dépôt avec `python scripts/empaqueter.py`.
+
+   **Sur Mac**, Safari décompresse parfois le fichier tout seul. Ne le recompressez pas avec le Finder : il ajoute un dossier caché `__MACOSX` que QGIS prend pour l'extension. Recompressez plutôt dans le terminal :
 
    ```bash
-   python scripts/empaqueter.py
+   cd ~/Downloads && zip -r -X la_baguette.zip la_baguette -x "*.DS_Store"
    ```
 
-5. Dans QGIS : **Extensions > Installer/Gérer les extensions > Installer depuis un ZIP**, choisissez `dist/la_baguette-0.1.0.zip`.
+5. Dans QGIS : **Extensions > Installer/Gérer les extensions > Installer depuis un ZIP**, choisissez le zip, puis acceptez l'avertissement sur les extensions hors dépôt officiel.
 6. Cliquez sur l'icône La Baguette dans la barre d'outils : le panneau s'ouvre à droite.
 
 Un autre modèle se règle dans le panneau, sous « Réglages de Lambert 93 ». Sur un poste plus modeste, essayez `qwen2.5:3b`. Les modèles de Mistral (`mistral`, `mistral-nemo`) fonctionnent aussi.
+
+## Le scénario de démonstration
+
+Voir [docs/demo-partie-1.md](docs/demo-partie-1.md).
 
 ## Pour la partie 2
 

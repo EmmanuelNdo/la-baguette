@@ -55,6 +55,7 @@ def couches_du_projet(projet: QgsProject | None = None) -> list[CoucheDisponible
                 geometrie=geometrie,
                 crs=couche.crs().authid(),
                 unite_metrique=_unite_metrique(couche.crs()),
+                crs_valide=couche.crs().isValid(),
             )
         )
     return sorted(couches, key=lambda c: c.nom.casefold())
@@ -78,6 +79,8 @@ def _traitement(algorithme: str, parametres: dict) -> dict:
 
 def _tampon(projet: QgsProject, couche: str, distance_m: float) -> QgsVectorLayer:
     source = _couche(projet, couche)
+    if not source.crs().isValid():  # le SCR a pu être retiré entre le plan et l'exécution
+        raise ExecutionImpossible(f"La couche « {couche} » n'a pas de système de coordonnées défini.")
     entree: QgsVectorLayer | str = source
     if not _unite_metrique(source.crs()):
         # Une couche en degrés (WGS 84 par exemple) : on passe en Lambert 93 pour parler en mètres.
@@ -98,7 +101,7 @@ def _tampon(projet: QgsProject, couche: str, distance_m: float) -> QgsVectorLaye
             "OUTPUT": "memory:",
         },
     )["OUTPUT"]
-    sortie.setName(f"Tampon {formater_distance(distance_m)} autour de {couche}")
+    sortie.setName(f"Tampon {formater_distance(distance_m)} ({couche})")
     return sortie
 
 

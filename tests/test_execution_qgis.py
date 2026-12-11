@@ -18,7 +18,11 @@ def projet(qgis):
 
 
 def couche_points(nom, crs, points):
-    couche = QgsVectorLayer(f"Point?crs={crs}", nom, "memory")
+    couche = QgsVectorLayer(f"Point?crs={crs}" if crs else "Point", nom, "memory")
+    if not crs:  # comme un shapefile sans .prj : système de coordonnées inconnu
+        from qgis.core import QgsCoordinateReferenceSystem
+
+        couche.setCrs(QgsCoordinateReferenceSystem())
     entites = []
     for x, y in points:
         f = QgsFeature()
@@ -57,7 +61,7 @@ def test_le_tampon_de_bout_en_bout(projet, crs, points):
     plan = construire_plan("tampon", reponse, couches_du_projet(projet))
     [resultat] = executer_plan(plan, projet)
 
-    assert resultat.name() == "Tampon 500 m autour de écoles"
+    assert resultat.name() == "Tampon 500 m (écoles)"
     assert projet.mapLayersByName(resultat.name())
     assert resultat.featureCount() == 2
     assert resultat.crs().authid() == "EPSG:2154"
@@ -76,3 +80,15 @@ def test_couche_retiree_entre_plan_et_execution(projet):
     projet.removeMapLayer(couche.id())
     with pytest.raises(ExecutionImpossible, match="n'est plus dans le projet"):
         executer_plan(plan, projet)
+
+
+def test_couche_sans_systeme_de_coordonnees(projet):
+    from la_baguette.execution import couches_du_projet
+    from la_baguette.plan import PlanInvalide, construire_plan
+
+    projet.addMapLayer(couche_points("gares", "", [(650000, 6860000)]))
+    [gares] = couches_du_projet(projet)
+    assert gares.crs_valide is False
+    reponse = {"comprehension": "ok", "etapes": [{"commande": "tampon", "parametres": {"couche": "gares", "distance_m": 500}}]}
+    with pytest.raises(PlanInvalide, match="pas de système de coordonnées défini"):
+        construire_plan("tampon", reponse, couches_du_projet(projet))

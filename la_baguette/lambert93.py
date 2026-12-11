@@ -70,7 +70,8 @@ def consignes(couches: list[CoucheDisponible]) -> str:
     if couches:
         for c in couches:
             nature = f"vecteur, {c.geometrie}" if c.vecteur and c.geometrie else ("vecteur" if c.vecteur else "raster")
-            lignes.append(f"- « {c.nom} » ({nature}{', ' + c.crs if c.crs else ''})")
+            crs = c.crs if c.crs_valide and c.crs else "système de coordonnées non défini"
+            lignes.append(f"- « {c.nom} » ({nature}, {crs})")
     else:
         lignes.append("- aucune couche")
     lignes += [

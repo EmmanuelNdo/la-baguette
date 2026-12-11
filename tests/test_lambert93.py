@@ -102,6 +102,8 @@ def test_les_consignes_vouvoient_et_citent_le_catalogue():
     assert "Vous êtes Lambert 93" in texte
     assert "- tampon :" in texte
     assert "aucune couche" in texte
+    sans_scr = consignes([CoucheDisponible("gares", geometrie="point", crs_valide=False)])
+    assert "« gares » (vecteur, point, système de coordonnées non défini)" in sans_scr
     assert "\u2014" not in texte  # jamais de tiret cadratin
 
 
